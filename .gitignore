@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+config/app.env
+runtime/
+.gmail_token.json
+*.log
+daemon.pid
+tick.lock
+.DS_Store
+Thumbs.db
