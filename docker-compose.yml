@@ -1,15 +1,8 @@
-# OpenJarvis cron scheduler — deploy on Hostinger VPS (24/7)
+# OpenJarvis cron scheduler — standalone deploy (Hostinger Docker Manager)
 #
-# Prerequisites on the server (187.77.5.103):
-#   - Docker + Compose
-#   - Dashboard web container already running (port 8080) OR set MEMORYGRAPH_PUBLIC_BASE_URL
-#   - Shared config/app.env and runtime/ with the main app (paths below)
+# Hostinger: set Project URL to https://github.com/ZakRowton/CRON
+# Add environment variables in the panel (or copy config/app.env.example → config/app.env).
 #
-# From repo root:
-#   cp config/app.env.example config/app.env   # if needed
-#   docker compose -f CRON/docker-compose.yml up -d --build
-#
-# From CRON/ only:
 #   docker compose up -d --build
 
 name: openjarvis-cron
@@ -22,20 +15,22 @@ services:
     image: openjarvis-cron:latest
     container_name: ojd-cron
     command: ["php", "cron_daemon.php"]
-    env_file:
-      - ../config/app.env
     environment:
-      # Dashboard chat API (cron invokes api/chat.php here)
       MEMORYGRAPH_PUBLIC_BASE_URL: ${MEMORYGRAPH_PUBLIC_BASE_URL:-http://187.77.5.103:8080}
       MEMORYGRAPH_CRON_DAEMON_INTERVAL: ${MEMORYGRAPH_CRON_DAEMON_INTERVAL:-30}
       MEMORYGRAPH_CRON_DAEMON_LOG_MAX: ${MEMORYGRAPH_CRON_DAEMON_LOG_MAX:-1048576}
       MEMORYGRAPH_CRON_TICK_LOCK_STALE: ${MEMORYGRAPH_CRON_TICK_LOCK_STALE:-900}
       MEMORYGRAPH_CRON_SECRET: ${MEMORYGRAPH_CRON_SECRET:-}
+      # Paste provider keys here in Hostinger env, or use config/app.env on the volume below
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    # Optional: create config/app.env on the server (see config/app.env.example).
+    # Hostinger: prefer setting env vars in the Docker UI instead of env_file.
     volumes:
-      # Same state as the web app — jobs.json, results, daemon.log
-      - ../runtime:/var/www/html/runtime
-      - ../config:/var/www/html/config
-      - ../memory:/var/www/html/memory
+      - ./runtime:/var/www/html/runtime
+      - ./config:/var/www/html/config
+      - ./memory:/var/www/html/memory
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
@@ -44,10 +39,3 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
-    # Uncomment to attach to the main stack network (when web runs via docker-compose.stack.yml):
-    # networks:
-    #   - openjarvisdashboard_default
-
-# networks:
-#   openjarvisdashboard_default:
-#     external: true

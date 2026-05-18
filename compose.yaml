@@ -1,0 +1,32 @@
+# Hostinger Docker Manager often looks for compose.yaml at repo root (same as docker-compose.yml).
+name: openjarvis-cron
+
+services:
+  cron:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: openjarvis-cron:latest
+    container_name: ojd-cron
+    command: ["php", "cron_daemon.php"]
+    environment:
+      MEMORYGRAPH_PUBLIC_BASE_URL: ${MEMORYGRAPH_PUBLIC_BASE_URL:-http://187.77.5.103:8080}
+      MEMORYGRAPH_CRON_DAEMON_INTERVAL: ${MEMORYGRAPH_CRON_DAEMON_INTERVAL:-30}
+      MEMORYGRAPH_CRON_DAEMON_LOG_MAX: ${MEMORYGRAPH_CRON_DAEMON_LOG_MAX:-1048576}
+      MEMORYGRAPH_CRON_TICK_LOCK_STALE: ${MEMORYGRAPH_CRON_TICK_LOCK_STALE:-900}
+      MEMORYGRAPH_CRON_SECRET: ${MEMORYGRAPH_CRON_SECRET:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    volumes:
+      - ./runtime:/var/www/html/runtime
+      - ./config:/var/www/html/config
+      - ./memory:/var/www/html/memory
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
